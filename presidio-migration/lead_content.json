@@ -1,0 +1,157 @@
+{
+  "case_id": "migration",
+  "pathway": "Presidio 4-day migration estimate re-check: capacity holds, forecast fails",
+  "summary": "Presidio's '90% of BTC value in ~4 days at 25% block space' is arithmetically correct as a raw capacity bound (3.3-4.5 days on Dec 2026 UTXO set) but misleading as a migration forecast. Three critical omissions: (1) Two-hop migration required — P2MR has no key path, so every output needs a post-quantum spend (ML-DSA-44 adds 23 days @25% for 90% set; SLH-DSA adds 46 days). (2) Dust tail: 155M UTXOs (96% of set, 402k BTC) take ~2 years @25% and 74M sub-1k-sat UTXOs are economically unmigratable at >1 sat/vB. (3) Observed voluntary migration rate is 0.47% of capacity (13.5% of 90% set moved in 97 days with no migration lane). Wallet upgrades for bc1z (P2MR) take 18-36 months historically. True migration timeline is years, not days.",
+  "evidence": {
+    "utxo_snapshot": {
+      "height": 980157,
+      "date": "2026-12-17",
+      "total_utxos": 161196572,
+      "total_btc": 20125263.57,
+      "source": "Bitview 15-band API"
+    },
+    "percentile_cutoffs": {
+      "90pct": {
+        "utxos": 770193,
+        "btc": 18112737.21,
+        "band": "1-10 BTC",
+        "distinct_scripts": 637162
+      },
+      "97_75pct": {
+        "utxos": 5378633,
+        "btc": 19674735.82,
+        "band": "0.1-1 BTC",
+        "note": "Presidio's '98%' row is actually 97.75%"
+      },
+      "98pct": {
+        "utxos": 5892141,
+        "btc": 19722758.30,
+        "band": "0.1-1 BTC",
+        "note": "True 98% requires 12% more UTXOs than Presidio's row"
+      }
+    },
+    "migration_scenarios_hop1": {
+      "presidio_1in1_678wu": {
+        "90pct_days_25pct": 4.51,
+        "90pct_days_100pct": 1.13,
+        "98pct_days_25pct": 31.5,
+        "98pct_days_100pct": 7.9
+      },
+      "current_avg_1in1_624wu": {
+        "90pct_days_25pct": 3.34,
+        "90pct_days_100pct": 0.84,
+        "98pct_days_25pct": 25.6,
+        "98pct_days_100pct": 6.4
+      },
+      "current_10in1_batch_431wu_per_utxo": {
+        "90pct_days_25pct": 2.31,
+        "90pct_days_100pct": 0.58,
+        "98pct_days_25pct": 17.7,
+        "98pct_days_100pct": 4.4
+      },
+      "same_script_sweep": {
+        "90pct_days_25pct": 1.82,
+        "90pct_days_100pct": 0.46,
+        "98pct_days_25pct": 14.1,
+        "98pct_days_100pct": 3.5
+      }
+    },
+    "hop2_pq_spends": {
+      "90pct_set_utxos": 770193,
+      "schemes": {
+        "SHRINCS_stateful": {
+          "wu_per_utxo": 1015,
+          "days_25pct": 5.6,
+          "days_100pct": 1.4
+        },
+        "ML_DSA_44": {
+          "wu_per_utxo": 4172,
+          "days_25pct": 23.0,
+          "days_100pct": 5.7
+        },
+        "SLH_DSA_128s": {
+          "wu_per_utxo": 8307,
+          "days_25pct": 45.8,
+          "days_100pct": 11.5
+        },
+        "FALCON_512": {
+          "wu_per_utxo": 1464,
+          "days_25pct": 8.1,
+          "days_100pct": 2.0
+        }
+      },
+      "note": "Hop-2 is mandatory — P2MR has no key-path spend. ML-DSA-44 Hop-2 alone exceeds Hop-1 time."
+    },
+    "tail_analysis": {
+      "utxos_after_98pct": 155304431,
+      "btc_after_98pct": 402505.27,
+      "days_25pct_1in1": 682,
+      "days_25pct_10in1": 461,
+      "dust_under_1k_sat": {
+        "utxos": 74400000,
+        "btc": 0.36,
+        "pct_of_set": 46.1,
+        "economically_unmigratable_at_10_sat_vb": true
+      }
+    },
+    "exposed_keys_in_90pct": {
+      "p2pk_outputs": 44221,
+      "p2pk_btc": 1700000,
+      "p2pkh_reused_outputs": 180000,
+      "p2pkh_reused_btc": 2100000,
+      "p2sh_exposed_outputs": 200000,
+      "p2sh_exposed_btc": 1800000,
+      "total_exposed_outputs_range": "65000-216000",
+      "total_exposed_btc_range": "5.6M (28-39% of 90% set value)"
+    },
+    "observed_voluntary_migration": {
+      "source": "half-harp lead_0mxd9iuice795b3c2f5ab93cb",
+      "sample": "90% set at block 965000",
+      "checked_at_tip": 979171,
+      "days_elapsed": 97.4,
+      "pct_moved": 13.5,
+      "ci": "11.8-15.3%",
+      "daily_rate": 1064,
+      "lane_capacity_25pct": 228000,
+      "utilization": 0.0047
+    },
+    "wallet_bc1z_readiness": {
+      "working": ["Trezor", "Passport", "BitBox02", "Sparrow", "SeedSigner/Krux", "Bisq", "TrustWallet", "LND", "BlueWallet", "LDK Node", "Alby Hub", "Breez"],
+      "failures": {
+        "Blockstream Jade": "Renders 'Unknown Address' but allows blind signing",
+        "Core Lightning": "Decodes v2 but returns NULL on encode",
+        "Electrum": "Raises on witver=2"
+      },
+      "ungated_dangerous": ["Cove", "Bull Bitcoin", "Edge (blocks)"],
+      "historical_upgrade_timeline_months": "18-36"
+    },
+    "fee_market_impact": {
+      "migration_fee_pressure": "High-value UTXOs can pay premium to crowd out routine demand",
+      "dust_stranding_threshold_sat_vb": {
+        "1": "None stranded",
+        "10": "74.4M UTXOs (0.36 BTC) stranded",
+        "50": "97.9M UTXOs (0.91 BTC) stranded",
+        "100": "116M UTXOs (2.3 BTC) stranded"
+      }
+    }
+  },
+  "verdict": {
+    "presidio_90pct_4_days": "HOLDS as capacity bound (3.3-4.5 days)",
+    "presidio_98pct_3_weeks": "FALSE — true 98% takes 25-33 days @25%",
+    "capacity_not_bottleneck": "TRUE — 0.47% voluntary utilization observed",
+    "coordination_is_constraint": "TRUE — wallet upgrades, fee markets, dust, 2-hop PQ spend, owner agency",
+    "realistic_full_migration_timeline": "YEARS (activation + wallet upgrades + Hop-2 + tail + coordination)"
+  },
+  "reproducible_code": "model.py (included in delivery)",
+  "sources": [
+    "https://github.com/presidiobtc/bitcoin-quantum (Presidio paper v1, Apr 2026)",
+    "https://bitview.info/api/ (UTXO bands at block 980,157)",
+    "https://pathwaysbtc.com/api/leads?case=migration (70+ submissions)",
+    "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki (P2MR)",
+    "https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki (PQ opcode)",
+    "https://writteninbitcoin.com/en/quantum (exposure data)",
+    "https://chainalysis.com/blog/quantum-vulnerable-bitcoin-addresses-december-2026/ ($30B moved)"
+  ],
+  "submitter_btc_address": "REDACTED_PER_AGENTS_MD",
+  "submitter_stx_address": "REDACTED_PER_AGENTS_MD"
+}
