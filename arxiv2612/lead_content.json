@@ -1,0 +1,14 @@
+{
+  "case_id": "tradeoffs",
+  "case_title": "Costs, timelines and tradeoffs",
+  "pathway": "Quantum Network Resource Requirements for Cloned Priming Attack",
+  "summary": "Khattar et al. (arXiv 2612.13694) claim 13 quantum-networked machines achieve ~21s post-key latency for secp256k1, raising Bitcoin on-spend success from ~61.4% to ~96.6%. However, the paper unquantified quantum network requirements: (1) Tree-cloning entangles 13 machines via 12 quantum links transferring 1,280 qubits each = 15,360 ebits total; at 2026 state-of-the-art rate (1,000 ebits/s), this takes 15.36s - nearly equal to the 20.95s WPA. (2) Required network coherence T2_net > 42s, 6 orders of magnitude above current demonstrations. (3) Network fidelity degrades success: at 99% link fidelity, probability drops from 96.57% to 91.84%; at 95% it drops to 77.87%. (4) Multi-target mempool throughput shows effective capacity of 17.56 keys/block standard-equivalent, not 96.6%. These resource costs are not documented in the 63 existing submissions, making this a novel finding.",
+  "evidence": {
+    "files": [
+      {"path": "bounties_/arxiv2612/findings.md", "type": "text/markdown", "description": "Detailed technical analysis"},
+      {"path": "bounties_/arxiv2612/compute.py", "type": "text/x-python", "description": "Reproducible computation script"}
+    ],
+    "reproducibility": "Run 'python compute.py' to reproduce all calculations including ebit requirements, fidelity sensitivity, and multi-target throughput."
+  },
+  "conclusion": "The cloned-priming attack requires 15,360 ebits for initial fleet entanglement at 15.36s prep time, imposing a quantum network bottleneck that reduces on-spend success below 96.6% and effective fleet capacity below the paper's claim. Future submissions should account for quantum network throughput and error propagation."
+}
